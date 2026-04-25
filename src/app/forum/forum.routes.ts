@@ -1,10 +1,14 @@
 import { Routes } from '@angular/router';
 import { Forum } from './forum';
+import { postsStore } from './posts/posts-store';
+import { commentsStore } from './comments/comments-store';
+import { usersStore } from './users/users-store';
 
 export const forumRoutes: Routes = [
   {
     path: '',
     component: Forum,
+    providers: [postsStore, commentsStore, usersStore],
     children: [
       { path: '', redirectTo: 'posts', pathMatch: 'full' },
       {
