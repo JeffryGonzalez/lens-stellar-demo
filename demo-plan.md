@@ -44,7 +44,7 @@ Showing both Stellar Devtools and msw-lens. Three scenes, each with a thing to l
 
 **Land:** Mocks aren't an afterthought. They're a contract that other artifacts can be generated from. The YAML descriptions written for *consumers* (UI behavior, not data shape) are what makes that composability work.
 
-**Open prompt fix:** the bypass scenario — letting `active-scenarios.ts` mark an endpoint as pass-through so it hits the real API. *(In progress, the other AI is on it.)*
+**Bypass:** shipped in msw-lens 0.2.0. Endpoints can be flipped to pass-through via the TUI; bypassed entries land in `src/mocks/bypassed-endpoints.ts` and the worker filters them out of registration so requests fall through to the real API.
 
 ---
 
@@ -81,19 +81,51 @@ Showing both Stellar Devtools and msw-lens. Three scenes, each with a thing to l
 
 ## Pre-record reset checklist
 
-Before recording, revert these to "no Stellar, no MSW" so Scene 1 starts clean:
-- `app.config.ts` — remove `provideStellar()` (and `withHttpTrafficMonitoring`)
-- `app.ts` — remove `StellarOverlayComponent` import and `<stellar-overlay />` element
-- `posts-store.ts` / `users-store.ts` / `comments-store.ts` — remove the `withStellarDevtools(...)` line
-- `main.ts` — verify `enableMocking()` is *not* yet wired (or leave it, since handlers.ts can be empty)
-- `src/mocks/handlers.ts` — empty array
-- `forum.routes.ts` — Threads route removed (we add it back in Scene 1 after Stellar is up, or leave it if we keep it)
+Reset for Scene 1 lives on the `demo-scene-1-start` branch. Switch to it before recording. Main holds the finished work.
 
-**Decision still open:** leave Threads in for Scene 1 (gets the parallel-HTTP recording moment) or drop it for simplicity.
+Reverted on the demo branch:
+- `app.config.ts` — `provideStellar(...)` removed
+- `app.ts` — `StellarOverlayComponent` import and `<stellar-overlay />` removed; Watchlist navbar links removed
+- `app.routes.ts` — Watchlist route removed
+- `posts-store.ts` / `users-store.ts` / `comments-store.ts` — `withStellarDevtools(...)` removed
+- `src/mocks/handlers.ts` — empty array (mock files stay on disk, dormant)
+
+Left in place on the demo branch:
+- Threads route, component, and tab — the parallel-HTTP recording is the strongest visual in Scene 1
+- Watchlist files (orphaned from routes/nav, harmless)
+- Mock handler/manifest files (orphaned from `handlers.ts`, harmless)
+- `main.ts` `enableMocking()` wiring (no-op while `handlers.ts` is empty)
 
 ## Open / TODO
 
-- Bypass scenario in msw-lens (other AI working on it)
-- Decide on Twin Peaks fixtures for watchlist (Shows: *Twin Peaks*, *Twin Peaks: The Return*; Episodes: pilot, "Zen, or the Skill to Catch a Killer," "Episode 8" obviously)
-- Decide whether scene 3 lives in this same repo or a separate one
 - Talk-takeaway slide: print the three thesis lines somewhere the audience can read at the end
+- Decide whether to record one long video or three separate clips per scene
+
+---
+
+## Scene 1 — Beat-by-beat script notes
+
+**Beat 0 — Start state on screen.** The `/forum` app, posts tab visible, hitting the real JSONPlaceholder API. No overlay, no devtools tab, no badges. Looks like a normal app.
+
+**Beat 1 — "Here's the app."** Click through Posts → Users → Comments → Threads. Show that it works. ~30 seconds. The point is to plant "this is just an app I've been building" in the audience's head before showing them tools.
+
+**Beat 2 — "What do I actually know about what's happening?"** Open browser devtools, glance at the Network tab — show that requests are firing. Close it. Set up the gap: *"I can see HTTP. I can't see state. I can't see why my UI ended up where it ended up."*
+
+**Beat 3 — Wire Stellar in live, three edits.**
+- `app.config.ts` — add `provideStellar(withHttpTrafficMonitoring())`. Save.
+- `app.ts` — import `StellarOverlayComponent`, drop `<stellar-overlay />` after the router-outlet. Save. Overlay appears in the corner.
+- One store — say `posts-store.ts` — add `withStellarDevtools('Posts Store', { description, sourceHint })`. Save. Posts Store shows up in the overlay.
+
+The teaching beat is the *incrementality*. The overlay shows up before the stores are instrumented. The stores instrument independently. You're not buying a framework; you're adding capability one piece at a time.
+
+**Beat 4 — Add devtools to the other two stores.** Quick pass — one line per file. Now all three stores are visible.
+
+**Beat 5 — Walk the overlay panes.** State, history, diffs. Show that history accumulates as you click around. Diffs are syntax-highlighted. Click an entry, watch the state restore for inspection.
+
+**Beat 6 — Threads tab. THE moment.** Navigate to Threads. The audience sees three parallel HTTP bars in the recording timeline, three state-snapshots, all causally connected back to one click. *This is the visual that earns the talk.* Sit on it. Let people see that the same gesture (one navigation) produced three concurrent, named, observable state changes, and that the tool sees all of it.
+
+**Beat 7 — Hit "Copy for AI" on a recording.** Paste into a chat window. Show the AI gets the full causal graph, with descriptions, with HTTP, with timing. Ask the AI a question — *"Why does this page load slowly?"* or similar. Audience sees the AI reading the artifact, reasoning over it, answering with specific reference to the snapshots.
+
+**Land:** *"Your app's runtime is a portable artifact. The thing the AI used to have to guess at is now exportable."* Pause. Breathe. End scene.
+
+**Runtime target:** ~6–8 minutes if you don't dawdle. Risky beat is #6 — if the recording capture isn't pre-armed and you have to fumble to start it, the moment dies. Rehearse that one specifically until it's muscle memory.
