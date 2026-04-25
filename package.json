@@ -9,7 +9,8 @@
     "test": "ng test",
     "lens": "msw-lens",
     "lens:watch": "msw-lens --watch",
-    "lens:context": "msw-lens --context"
+    "lens:context": "msw-lens --context",
+    "lens:init": "msw-lens --init"
   },
   "private": true,
   "packageManager": "npm@11.8.0",

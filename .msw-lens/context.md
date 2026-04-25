@@ -1,5 +1,5 @@
 # msw-lens — project context
-generated: 2026-04-25T18:34:41.859Z
+generated: 2026-04-25T20:24:09.732Z
 
 > Drop this file into any LLM conversation for instant context about what
 > is mocked in this project, what scenarios exist, and what is currently active.
@@ -9,7 +9,11 @@ generated: 2026-04-25T18:34:41.859Z
 | endpoint | method | active scenario |
 |----------|--------|-----------------|
 | `https://jsonplaceholder.typicode.com/users` | GET | `typical` |
+| `/api/shows` | GET | `typical` |
+| `/api/shows` | POST | `created` |
 | `https://jsonplaceholder.typicode.com/posts` | GET | `typical` |
+| `/api/episodes/:id` | PATCH | `success` |
+| `/api/episodes` | GET | `typical` |
 | `https://jsonplaceholder.typicode.com/comments` | GET | `overloaded` |
 
 ## Scenario details
@@ -30,12 +34,36 @@ sourceHints:
 - `src/app/forum/users/users-store.ts`
 - `src/app/forum/users/users.ts`
 
+### GET `/api/shows`
+manifest: `src/mocks/shows/shows-list.yaml`
+> Watchlist shows — populates the watchlist page with one card per show.
+
+- **typical** ✓ **(active)** — Tests the default render — four shows with creators and years populated.
+- **slow** *(delay: real)* — Tests the skeleton state and the race condition with episodes — hold shows back so episodes lands first; orphaned-episodes section appears, then resolves.
+- **empty** — Tests the empty watchlist — page renders with the "Add a show" form and nothing else.
+- **server-error** *(500)* — Tests 5xx handling — shows fetch fails. Currently the page exits its skeleton state and renders empty (no error UI yet).
+
+sourceHints:
+- `src/app/watchlist/watchlist-store.ts`
+- `src/app/watchlist/watchlist.ts`
+
+### POST `/api/shows`
+manifest: `src/mocks/shows/shows-create.yaml`
+> Creates a new show. Returns the created entity with a server-assigned id.
+
+- **created** ✓ **(active)** *(201)* — Tests the happy path — server assigns a new id, store replaces the optimistic entity with the confirmed one.
+- **slow** *(201, delay: real)* — Tests the optimistic UI — show appears with a "pending" badge for several seconds before the server confirms, demonstrating the optimistic update in Stellar.
+- **server-error** *(500)* — Tests rollback — server fails, the temporary show is removed from the list. No error message is surfaced (yet).
+- **validation-error** *(422)* — Tests field-level validation — server rejects the input. Currently the store treats this the same as any other failure (rolls back, no message).
+
+sourceHints:
+- `src/app/watchlist/watchlist-store.ts`
+
 ### GET `https://jsonplaceholder.typicode.com/posts`
 manifest: `src/mocks/posts/posts.yaml`
 > Forum posts list — populates the Posts page card grid.
 
 - **typical** ✓ **(active)** — Tests the default render — card grid with a handful of posts across multiple authors.
-- **large** — I want to introduce pagination if the response has more than 20 posts, but this scenario tests how the page handles a large number of posts before that feature is implemented.
 - **empty** — Tests empty-state rendering — currently shows the "Posts" heading with a blank grid (no @empty branch).
 - **slow** *(delay: real)* — Tests perceived loading behavior — currently shows a blank grid until the response lands.
 - **server-error** *(500)* — Tests 5xx handling — currently the fetch chain rejects silently and the grid stays empty with no error surface.
@@ -45,6 +73,30 @@ manifest: `src/mocks/posts/posts.yaml`
 sourceHints:
 - `src/app/forum/posts/posts-store.ts`
 - `src/app/forum/posts/posts.ts`
+
+### PATCH `/api/episodes/:id`
+manifest: `src/mocks/episodes/episodes-update.yaml`
+> Toggles an episode's watched state. Returns the updated entity.
+
+- **success** ✓ **(active)** — Tests the happy path — checkbox flips immediately, server confirms.
+- **slow** *(delay: real)* — Tests the optimistic UI — checkbox flips, several seconds later the server confirms. Demonstrates the optimistic write in Stellar.
+- **server-error** *(500)* — Tests rollback — checkbox flips optimistically, then flips back when the server fails.
+
+sourceHints:
+- `src/app/watchlist/watchlist-store.ts`
+
+### GET `/api/episodes`
+manifest: `src/mocks/episodes/episodes-list.yaml`
+> Watchlist episodes — joined under shows by showId in the page's computed view.
+
+- **typical** ✓ **(active)** — Tests the default render — episodes for all four shows, with a representative mix of watched/unwatched.
+- **slow** *(delay: real)* — Tests progressive enhancement — shows render first, then episode lists swap from skeleton to content as this lands.
+- **empty** — Tests the no-episodes state per show — shows render but each says "No episodes yet."
+- **server-error** *(500)* — Tests 5xx handling — episodes fail to load. Shows still render; episode lists stay in skeleton until episodesLoading flips false (which only the finally block does).
+
+sourceHints:
+- `src/app/watchlist/watchlist-store.ts`
+- `src/app/watchlist/watchlist.ts`
 
 ### GET `https://jsonplaceholder.typicode.com/comments`
 manifest: `src/mocks/comments/comments.yaml`
@@ -68,11 +120,17 @@ sourceHints:
 ## How msw-lens works
 
 msw-lens reads scenario manifests — YAML files co-located with MSW handlers under
-`src/mocks/` — and writes the active selection to `src/mocks/active-scenarios.ts`.
-Vite HMR picks up that file change immediately. No browser refresh needed.
+`src/mocks/`. The active selection writes to two tool-owned files:
 
-`active-scenarios.ts` is **tool-owned**. Do not edit it manually; msw-lens regenerates it
-on every run.
+- `src/mocks/active-scenarios.ts` — which scenario is active per endpoint
+- `src/mocks/bypassed-endpoints.ts` — endpoints that bypass MSW entirely (pass through to the real API)
+
+Vite HMR picks up file changes immediately. No browser refresh needed.
+
+These files are **tool-owned**. Do not edit them manually; msw-lens regenerates them on every run.
+
+**Bypass requires** MSW worker started with `onUnhandledRequest: 'bypass'` —
+otherwise unhandled requests will warn or error instead of passing through.
 
 **Commands:**
 - `npm run lens` — interactive scenario switcher (single run)
@@ -117,9 +175,9 @@ scenarios:
 
 Four things are non-negotiable:
 
-1. **`endpoint` MUST match the handler's `ENDPOINT` constant exactly.** The switcher writes keys to `active-scenarios.ts` as `METHOD endpoint` (e.g. `GET /api/cart`); the handler reads keys in the same format. A mismatch is silent — the handler falls through to its default case forever and the switcher appears to do nothing.
+1. **`endpoint` MUST match the handler's `ENDPOINT` constant exactly, and both must match what the source actually calls.** If the source uses an absolute URL (e.g. `fetch('https://api.example.com/posts')`), use that absolute URL as both `endpoint` and `ENDPOINT` — MSW intercepts absolute URLs directly. Do not modify the source. The switcher writes keys to `active-scenarios.ts` as `METHOD endpoint` (e.g. `GET /api/cart`); the handler reads keys in the same format. A mismatch is silent — the handler falls through to its default case forever and the switcher appears to do nothing.
 
-2. **`shape` is `document` or `collection` — literal values.** It determines which scenario archetypes apply (single-item vs list).
+2. **`shape` is `document` or `collection` (literal values) for GET endpoints. Omit `shape` for mutations** (POST/PUT/PATCH/DELETE) — the method itself drives the archetype vocabulary.
 
 3. **At most one scenario has `active: true`** — and you should always specify one. The fallback (first scenario in declaration order) reorders silently when the manifest is edited.
 
