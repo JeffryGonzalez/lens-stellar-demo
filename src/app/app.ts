@@ -1,10 +1,9 @@
 import { Component, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { StellarOverlayComponent } from "@hypertheory-labs/stellar-ng-devtools";
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, StellarOverlayComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   template: `
     <div class="min-h-screen flex flex-col bg-base-200">
       <div class="navbar bg-base-100 shadow-sm sticky top-0 z-30">
@@ -17,7 +16,6 @@ import { StellarOverlayComponent } from "@hypertheory-labs/stellar-ng-devtools";
             </div>
             <ul tabindex="-1" class="menu menu-sm dropdown-content bg-base-100 rounded-box z-1 mt-3 w-52 p-2 shadow">
               <li><a routerLink="/forum" routerLinkActive="menu-active">Forum</a></li>
-              <li><a routerLink="/watchlist" routerLinkActive="menu-active">Watchlist</a></li>
             </ul>
           </div>
           <a routerLink="/" class="btn btn-ghost text-xl normal-case">
@@ -31,7 +29,6 @@ import { StellarOverlayComponent } from "@hypertheory-labs/stellar-ng-devtools";
         <div class="navbar-center max-lg:hidden">
           <ul class="menu menu-horizontal px-1">
             <li><a routerLink="/forum" routerLinkActive="menu-active">Forum</a></li>
-            <li><a routerLink="/watchlist" routerLinkActive="menu-active">Watchlist</a></li>
           </ul>
         </div>
 
@@ -47,7 +44,6 @@ import { StellarOverlayComponent } from "@hypertheory-labs/stellar-ng-devtools";
 
       <main class="flex-1 container mx-auto px-4 py-8">
         <router-outlet />
-        <stellar-overlay></stellar-overlay>
       </main>
 
       <footer class="footer footer-center bg-base-100 text-base-content p-4 border-t border-base-300">

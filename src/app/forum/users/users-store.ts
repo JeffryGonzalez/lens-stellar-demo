@@ -1,5 +1,4 @@
 import { computed } from '@angular/core';
-import { withStellarDevtools } from '@hypertheory-labs/stellar-ng-devtools';
 import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
 import { setEntities, withEntities } from '@ngrx/signals/entities';
 
@@ -21,10 +20,6 @@ export type User = {
 };
 
 export const usersStore = signalStore(
-  withStellarDevtools('Users Store', {
-    description: 'Manages forum users. Each user authors posts in the Posts Store.',
-    sourceHint: 'src/app/forum/users/users-store.ts',
-  }),
   withState({
     isLoading: true,
   }),
@@ -46,5 +41,4 @@ export const usersStore = signalStore(
         store._load().then(() => patchState(store, { isLoading: false }));
     },
   })
-
 );

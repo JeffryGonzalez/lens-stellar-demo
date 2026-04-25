@@ -1,5 +1,4 @@
 import { computed } from '@angular/core';
-import { withStellarDevtools } from '@hypertheory-labs/stellar-ng-devtools';
 import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
 import { setEntities, withEntities } from '@ngrx/signals/entities';
 
@@ -12,10 +11,6 @@ export type Comment = {
 };
 
 export const commentsStore = signalStore(
-  withStellarDevtools('Comments Store', {
-    description: 'Manages forum comments. Each comment belongs to a post in the Posts Store.',
-    sourceHint: 'src/app/forum/comments/comments-store.ts',
-  }),
   withState({
     isLoading: true,
   }),
@@ -37,5 +32,4 @@ export const commentsStore = signalStore(
         store._load().then(() => patchState(store, { isLoading: false }));
     },
   })
-
 );
