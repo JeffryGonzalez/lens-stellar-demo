@@ -15,6 +15,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
         <a role="tab" class="tab" routerLink="posts" routerLinkActive="tab-active">Posts</a>
         <a role="tab" class="tab" routerLink="users" routerLinkActive="tab-active">Users</a>
         <a role="tab" class="tab" routerLink="comments" routerLinkActive="tab-active">Comments</a>
+        <a role="tab" class="tab" routerLink="threads" routerLinkActive="tab-active">Threads</a>
       </div>
 
       <router-outlet />

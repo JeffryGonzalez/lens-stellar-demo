@@ -1,0 +1,34 @@
+endpoint: /api/shows
+method: POST
+shape: document
+description: Creates a new show. Returns the created entity with a server-assigned id.
+
+responseType:
+  name: Show
+  path: src/app/watchlist/watchlist-store.ts
+
+context:
+  sourceHints:
+    - src/app/watchlist/watchlist-store.ts
+  hints:
+    - "Mutation is optimistic — the store inserts a Show with a temporary negative id immediately, then replaces it on response (or removes it on error)."
+    - "Pair with the slow scenario to make the optimistic-then-confirmed transition visible in Stellar's recording — two state-snapshots bracketing the http-response."
+
+scenarios:
+  created:
+    description: Tests the happy path — server assigns a new id, store replaces the optimistic entity with the confirmed one.
+    active: true
+    httpStatus: 201
+
+  slow:
+    description: Tests the optimistic UI — show appears with a "pending" badge for several seconds before the server confirms, demonstrating the optimistic update in Stellar.
+    delay: real
+    httpStatus: 201
+
+  server-error:
+    description: Tests rollback — server fails, the temporary show is removed from the list. No error message is surfaced (yet).
+    httpStatus: 500
+
+  validation-error:
+    description: Tests field-level validation — server rejects the input. Currently the store treats this the same as any other failure (rolls back, no message).
+    httpStatus: 422

@@ -23,6 +23,10 @@ export const forumRoutes: Routes = [
         path: 'comments',
         loadComponent: () => import('./comments/comments').then(m => m.Comments),
       },
+      {
+        path: 'threads',
+        loadComponent: () => import('./threads/threads').then(m => m.Threads),
+      },
     ],
   },
 ];

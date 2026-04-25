@@ -1,0 +1,47 @@
+endpoint: https://jsonplaceholder.typicode.com/comments
+method: GET
+shape: collection
+description: Forum comments list — populates the Comments page list view.
+
+responseType:
+  name: Comment[]
+  path: src/app/forum/comments/comments-store.ts
+
+context:
+  sourceHints:
+    - src/app/forum/comments/comments-store.ts
+    - src/app/forum/comments/comments.ts
+  hints:
+    - "Template renders the avatar as comment.email[0].toUpperCase() — an empty string or missing email crashes the row (`undefined.toUpperCase()`). This is the single most fragile point in the component."
+    - "Source has an isLoading flag in withState but the template never reads it — the slow scenario captures loading state in the store, but no spinner renders."
+    - "fetch() has no res.ok check — non-2xx responses get JSON-parsed and either reject silently or setEntities with garbage."
+    - "The real API returns 500 comments. The page is a flat <ul>; the overloaded scenario tests scroll behavior with a long list, but at a fraction of that size to keep fixtures readable."
+
+scenarios:
+  typical:
+    description: Tests the default render — list with a handful of comments across multiple posts.
+    active: true
+
+  empty:
+    description: Tests empty-state rendering — currently shows the "Comments" heading with an empty list (no @empty branch).
+
+  slow:
+    description: Tests perceived loading behavior — store flips isLoading correctly but the template never reads it, so the page stays blank during the wait.
+    delay: real
+
+  server-error:
+    description: Tests 5xx handling — fetch chain rejects silently, isLoading remains true, list stays empty with no error surface.
+    httpStatus: 500
+
+  unauthorized:
+    description: Tests 401 handling — currently behaves the same as server-error since there is no auth-aware code path.
+    httpStatus: 401
+
+  empty-email:
+    description: Tests the avatar crash path — includes comments with empty or missing email. The first-letter access throws and Angular's change detection swallows it ungracefully.
+
+  malformed-data:
+    description: Tests how the row handles comments missing name, body, or postId — exercises whether the cells display "undefined" or render emptily.
+
+  overloaded:
+    description: Tests the long-list path — many more comments than the UI was sized for. Validates scroll, change-detection cost, and whether the flat <ul> needs virtualization.

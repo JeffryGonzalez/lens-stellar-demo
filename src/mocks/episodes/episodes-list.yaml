@@ -1,0 +1,33 @@
+endpoint: /api/episodes
+method: GET
+shape: collection
+description: Watchlist episodes — joined under shows by showId in the page's computed view.
+
+responseType:
+  name: Episode[]
+  path: src/app/watchlist/watchlist-store.ts
+
+context:
+  sourceHints:
+    - src/app/watchlist/watchlist-store.ts
+    - src/app/watchlist/watchlist.ts
+  hints:
+    - "Episodes is progressive enhancement, not a load gate — the page renders shows as soon as those arrive; episode skeletons fill in as this lands."
+    - "Pair with shows:slow to surface the race condition — episodes that arrive before their show appear in the orphaned-episodes section."
+    - "S01E08 of Twin Peaks: The Return is mandatory and starts watched. Do not break this."
+
+scenarios:
+  typical:
+    description: Tests the default render — episodes for all four shows, with a representative mix of watched/unwatched.
+    active: true
+
+  slow:
+    description: Tests progressive enhancement — shows render first, then episode lists swap from skeleton to content as this lands.
+    delay: real
+
+  empty:
+    description: Tests the no-episodes state per show — shows render but each says "No episodes yet."
+
+  server-error:
+    description: Tests 5xx handling — episodes fail to load. Shows still render; episode lists stay in skeleton until episodesLoading flips false (which only the finally block does).
+    httpStatus: 500

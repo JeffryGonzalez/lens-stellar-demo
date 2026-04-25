@@ -1,0 +1,28 @@
+endpoint: /api/episodes/:id
+method: PATCH
+shape: document
+description: Toggles an episode's watched state. Returns the updated entity.
+
+responseType:
+  name: Episode
+  path: src/app/watchlist/watchlist-store.ts
+
+context:
+  sourceHints:
+    - src/app/watchlist/watchlist-store.ts
+  hints:
+    - "Mutation is optimistic — the store flips the watched flag locally, then either confirms on success or rolls back on failure."
+    - "Pair with the slow scenario to make the optimistic-then-confirmed transition visible in Stellar's recording."
+
+scenarios:
+  success:
+    description: Tests the happy path — checkbox flips immediately, server confirms.
+    active: true
+
+  slow:
+    description: Tests the optimistic UI — checkbox flips, several seconds later the server confirms. Demonstrates the optimistic write in Stellar.
+    delay: real
+
+  server-error:
+    description: Tests rollback — checkbox flips optimistically, then flips back when the server fails.
+    httpStatus: 500

@@ -1,0 +1,44 @@
+endpoint: https://jsonplaceholder.typicode.com/users
+method: GET
+shape: collection
+description: Forum users list — populates the Users page table.
+
+responseType:
+  name: User[]
+  path: src/app/forum/users/users-store.ts
+
+context:
+  sourceHints:
+    - src/app/forum/users/users-store.ts
+    - src/app/forum/users/users.ts
+  hints:
+    - "Template accesses nested fields (user.company.name, user.address.city) without null guards. Any user missing those nested objects will crash the row."
+    - "Source has an isLoading flag in withState but the template never reads it — the slow scenario captures loading state in the store, but no spinner renders."
+    - "fetch() has no res.ok check — non-2xx responses get JSON-parsed and either reject silently or setEntities with garbage."
+    - "Email is rendered as a mailto: link with no encoding; addresses with unusual characters could produce malformed links."
+
+scenarios:
+  typical:
+    description: Tests the default render — table with a handful of users across multiple companies and cities.
+    active: true
+
+  empty:
+    description: Tests empty-state rendering — currently shows the "Users" heading and an empty table body (no @empty branch).
+
+  slow:
+    description: Tests perceived loading behavior — store flips isLoading correctly but the template never reads it, so the page stays blank during the wait.
+    delay: real
+
+  server-error:
+    description: Tests 5xx handling — fetch chain rejects silently, isLoading remains true, and the table stays empty with no error surface.
+    httpStatus: 500
+
+  unauthorized:
+    description: Tests 401 handling — currently behaves the same as server-error since there is no auth-aware code path.
+    httpStatus: 401
+
+  missing-nested:
+    description: Tests how the row renders when a user is missing the company or address sub-object — likely crashes the row given the unguarded dotted access.
+
+  malformed-data:
+    description: Tests how the table handles users missing top-level fields like name, username, or email — exercises whether the cells display "undefined" or break the mailto link.
