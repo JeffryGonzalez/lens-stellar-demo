@@ -1,9 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { StellarOverlayComponent } from "@hypertheory-labs/stellar-ng-devtools";
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, StellarOverlayComponent],
   template: `
     <div class="min-h-screen flex flex-col bg-base-200">
       <div class="navbar bg-base-100 shadow-sm sticky top-0 z-30">
@@ -28,6 +29,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
         <div class="navbar-center max-lg:hidden">
           <ul class="menu menu-horizontal px-1">
+            <li><a routerLink="/episodes" routerLinkActive="menu-active">Episodes</a></li>
             <li><a routerLink="/forum" routerLinkActive="menu-active">Forum</a></li>
           </ul>
         </div>
@@ -44,6 +46,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
       <main class="flex-1 container mx-auto px-4 py-8">
         <router-outlet />
+        <stellar-overlay />
       </main>
 
       <footer class="footer footer-center bg-base-100 text-base-content p-4 border-t border-base-300">
@@ -56,6 +59,6 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
   styles: [],
 })
 export class App {
-  protected readonly title = signal('Posts Demo');
+  protected readonly title = signal('Hypertheory Labs');
   protected readonly year = new Date().getFullYear();
 }

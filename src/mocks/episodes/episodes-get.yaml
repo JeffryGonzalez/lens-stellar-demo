@@ -1,0 +1,41 @@
+endpoint: /api/episodes
+method: GET
+shape: collection
+description: Returns every episode across every show as a flat list. The store joins these with shows by `showId`; episodes whose `showId` is not in the loaded shows collection are surfaced as "orphaned episodes".
+
+responseType:
+  name: Episode
+  path: src/app/watchlist/watchlist-store.ts
+
+context:
+  sourceHints:
+    - src/app/watchlist/watchlist-store.ts
+    - src/app/watchlist/watchlist.ts
+  hints:
+    - "The orphaned-episodes section is the demo's whole point — pair `with-orphans` here, or `slow` on /api/shows + `typical` here, to make it appear."
+    - "Shape mirrors the typical-shows ids (1, 2, 3) so the joined view fills out without manual coordination."
+    - "Errors are swallowed in the store's try/finally — the UI shows 'No episodes yet.' under each show with no banner. Server-error scenarios exercise this UX gap."
+
+scenarios:
+  typical:
+    description: Tests the joined view rendering — each show card shows its sorted episode list with watched counts.
+    active: true
+  empty:
+    description: Tests the per-show "No episodes yet." line under every show card.
+  with-orphans:
+    description: Tests the orphaned-episodes warning card — episodes reference showIds that are not in the shows collection. This is the headline demo for the joined-view race condition.
+  overloaded:
+    description: Tests vertical density inside a show card when a show has many episodes (multiple seasons).
+    delay: real
+  slow:
+    description: Tests the per-card episodes skeleton (two skeleton lines inside each show card) while shows are already loaded.
+    delay: real
+  never-resolves:
+    description: Tests the stuck per-card episodes skeleton — episodes never arrive, but shows render.
+    delay: infinite
+  server-error:
+    description: Tests that show cards render with "No episodes yet." and no error banner — the store's try/finally hides the failure.
+    httpStatus: 500
+  unauthorized:
+    description: Tests behavior when the session has expired before initial load. No auth guard is in scope, so behavior matches server-error.
+    httpStatus: 401

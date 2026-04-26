@@ -104,6 +104,7 @@ import { watchlistStore } from './watchlist-store';
                           type="checkbox"
                           class="checkbox checkbox-sm checkbox-primary"
                           [checked]="episode.watched"
+                          [disabled]="!!store.pendingEpisodes()[episode.id]"
                           (change)="toggle(episode.id, !episode.watched)" />
                         <span class="font-mono text-xs text-base-content/60">
                           S{{ pad(episode.season) }}E{{ pad(episode.number) }}

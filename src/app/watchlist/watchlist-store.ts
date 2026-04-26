@@ -29,6 +29,7 @@ export type OrphanedEpisode = Episode & { reason: 'unknown-show' };
 type WatchlistState = {
   showsLoading: boolean;
   episodesLoading: boolean;
+  pendingEpisodes: Record<number, true>;
 };
 
 export const watchlistStore = signalStore(
@@ -40,6 +41,7 @@ export const watchlistStore = signalStore(
   withState<WatchlistState>({
     showsLoading: true,
     episodesLoading: true,
+    pendingEpisodes: {},
   }),
   withEntities({ collection: 'shows', entity: type<Show>() }),
   withEntities({ collection: 'episodes', entity: type<Episode>() }),
@@ -83,6 +85,10 @@ export const watchlistStore = signalStore(
       }
     },
     markEpisodeWatched: async (episodeId: number, watched: boolean) => {
+      if (store.pendingEpisodes()[episodeId]) return;
+      patchState(store, (state) => ({
+        pendingEpisodes: { ...state.pendingEpisodes, [episodeId]: true as const },
+      }));
       patchState(
         store,
         updateEntity({ id: episodeId, changes: { watched } }, { collection: 'episodes' }),
@@ -99,6 +105,11 @@ export const watchlistStore = signalStore(
           store,
           updateEntity({ id: episodeId, changes: { watched: !watched } }, { collection: 'episodes' }),
         );
+      } finally {
+        patchState(store, (state) => {
+          const { [episodeId]: _, ...rest } = state.pendingEpisodes;
+          return { pendingEpisodes: rest };
+        });
       }
     },
   })),

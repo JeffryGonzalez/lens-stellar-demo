@@ -1,0 +1,37 @@
+endpoint: /api/episodes/:id
+method: PATCH
+description: Updates an episode's `watched` flag. The store applies the change optimistically before the request, then rolls it back if the server rejects.
+
+context:
+  sourceHints:
+    - src/app/watchlist/watchlist-store.ts
+    - src/app/watchlist/watchlist.ts
+  hints:
+    - "The store doesn't read the response body — only `res.ok` matters. 204 is fine for success."
+    - "On failure the rollback flips `watched` back to its prior value via `updateEntity`. Slow scenarios let you watch the checkbox flicker."
+    - "The checkbox isn't disabled during the request, so a fast user can toggle multiple times — last optimistic write wins, but rollbacks fight each other."
+
+scenarios:
+  success:
+    description: Tests the optimistic toggle — the checkbox flips, watched count updates, and the request returns 204.
+    active: true
+    httpStatus: 204
+  slow:
+    description: Tests the visible window where the checkbox is in its optimistic state but the server hasn't confirmed. Useful for arguing the checkbox should disable during in-flight patches.
+    httpStatus: 204
+    delay: real
+  never-resolves:
+    description: Tests the case where the toggle locks in optimistically and the request never settles. The store has no timeout — the rollback never fires.
+    delay: infinite
+  not-found:
+    description: Tests rollback when the episode no longer exists server-side — the checkbox flips back with no error message.
+    httpStatus: 404
+  validation-error:
+    description: Tests rollback when the server rejects the new value (e.g. cannot mark unaired episode as watched). Same silent-rollback gap as not-found.
+    httpStatus: 422
+  server-error:
+    description: Tests rollback on a generic 500 — checkbox flips back, no toast.
+    httpStatus: 500
+  unauthorized:
+    description: Tests behavior when the session expires mid-toggle. No auth handling is in scope, so it currently looks identical to server-error.
+    httpStatus: 401

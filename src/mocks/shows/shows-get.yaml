@@ -1,0 +1,38 @@
+endpoint: /api/shows
+method: GET
+shape: collection
+description: Returns the list of shows the user is tracking. This is the load gate — `showsLoading` flips off when this resolves, replacing the skeleton cards with the joined view.
+
+responseType:
+  name: Show
+  path: src/app/watchlist/watchlist-store.ts
+
+context:
+  sourceHints:
+    - src/app/watchlist/watchlist-store.ts
+    - src/app/watchlist/watchlist.ts
+  hints:
+    - "Loaded concurrently with GET /api/episodes via withHooks.onInit — slower response widens the orphaned-episodes window."
+    - "Errors are swallowed in the store's try/finally — the UI only shows 'no shows' with no banner. Server-error scenarios exercise this UX gap."
+    - "The joined view (`shows` computed) reads from this collection; if shows is empty but episodes is populated, every episode goes to the orphaned section."
+
+scenarios:
+  typical:
+    description: Tests the joined view rendering with a handful of shows, each with its episode list nested underneath.
+    active: true
+  empty:
+    description: Tests that the page renders cleanly with no shows. If episodes have already loaded, this also forces every episode into the orphaned-episodes section.
+  overloaded:
+    description: Tests vertical scroll and card density when the list grows past what the layout was designed for.
+  slow:
+    description: Tests the showsLoading skeleton (three skeleton cards) staying visible while the user waits. Combined with a fast episodes response, this is the demo's race-condition setup — orphans appear first, then resolve.
+    delay: "3s"
+  never-resolves:
+    description: Tests the stuck-loading UI — skeletons never clear. Useful for demoing how the joined view depends on `showsLoading` flipping.
+    delay: infinite
+  server-error:
+    description: Tests that the page renders with no shows visible and no error message — the store's try/finally swallows the error. Surfaces the missing error-state UX.
+    httpStatus: 500
+  unauthorized:
+    description: Tests behavior when the session has expired before the initial load. Currently no auth guard is in scope, so behavior matches server-error.
+    httpStatus: 401

@@ -1,0 +1,867 @@
+## Stellar Recording — "recording"
+
+**Captured**: 2026-04-26 14:38:08 UTC | **Duration**: 24.2s | **Nodes**: 25 | **Edges**: 20
+
+### Store Context
+**Watchlist Store**: Single store for the watchlist feature. Owns shows + episodes as separate collections; exposes a joined view (shows with episodes nested) as the primary read model. Hits two GET endpoints concurrently — shows is the load gate, episodes is progressive enhancement.
+
+### Format
+Stellar Devtools recording — directed causal graph of a user interaction in an Angular/NgRx Signal Store app. Node types: click (user gesture, label=element text), ngrx-event (dispatched NgRx event, label=type), http-request (fetch initiated, method+url), http-response (fetch completed, status+duration), state-snapshot (store state change, delta:{field:[before,after]}, arrays summarized to length). Edge labels: initiated (user action→request), resolved (request→response), produced (response→state-snapshot), caused (user action→optimistic state-snapshot). t=ms from recording start. storeContext maps store names to their purpose. A store name may have multiple instances over a session (route mount/unmount, component scopes); state-snapshot nodes carry instanceId when the same name has more than one instance in this recording, so re-mounts and their separate state histories remain distinguishable.
+
+### Graph
+```json
+{
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "http-request",
+      "t": 1986,
+      "method": "GET",
+      "url": "/api/shows"
+    },
+    {
+      "id": "n3",
+      "type": "http-request",
+      "t": 1986,
+      "method": "GET",
+      "url": "/api/episodes"
+    },
+    {
+      "id": "n13",
+      "type": "click",
+      "t": 1986,
+      "label": "Episodes"
+    },
+    {
+      "id": "n18",
+      "type": "state-snapshot",
+      "t": 1992,
+      "store": "Watchlist Store",
+      "snapshotIndex": 0
+    },
+    {
+      "id": "n2",
+      "type": "http-response",
+      "t": 1996,
+      "status": 200,
+      "duration": 10
+    },
+    {
+      "id": "n4",
+      "type": "http-response",
+      "t": 1996,
+      "status": 200,
+      "duration": 10
+    },
+    {
+      "id": "n19",
+      "type": "state-snapshot",
+      "t": 1996,
+      "store": "Watchlist Store",
+      "snapshotIndex": 1,
+      "delta": {
+        "showsLoading": [
+          true,
+          false
+        ],
+        "showsEntityMap": [
+          {},
+          {
+            "1": {
+              "id": 1,
+              "title": "Severance",
+              "year": 2022,
+              "creator": "Dan Erickson"
+            },
+            "2": {
+              "id": 2,
+              "title": "Better Call Saul",
+              "year": 2015,
+              "creator": "Vince Gilligan"
+            },
+            "3": {
+              "id": 3,
+              "title": "Andor",
+              "year": 2022,
+              "creator": "Tony Gilroy"
+            }
+          }
+        ],
+        "showsIds": [
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "id": "n20",
+      "type": "state-snapshot",
+      "t": 1997,
+      "store": "Watchlist Store",
+      "snapshotIndex": 2,
+      "delta": {
+        "episodesLoading": [
+          true,
+          false
+        ],
+        "episodesEntityMap": [
+          {},
+          {
+            "101": {
+              "id": 101,
+              "showId": 1,
+              "season": 1,
+              "number": 1,
+              "title": "Good News, Bad News",
+              "watched": true
+            },
+            "102": {
+              "id": 102,
+              "showId": 1,
+              "season": 1,
+              "number": 2,
+              "title": "Half Loop",
+              "watched": true
+            },
+            "103": {
+              "id": 103,
+              "showId": 1,
+              "season": 1,
+              "number": 3,
+              "title": "In Perpetuity",
+              "watched": false
+            },
+            "201": {
+              "id": 201,
+              "showId": 2,
+              "season": 1,
+              "number": 1,
+              "title": "Uno",
+              "watched": true
+            },
+            "202": {
+              "id": 202,
+              "showId": 2,
+              "season": 1,
+              "number": 2,
+              "title": "Mijo",
+              "watched": false
+            },
+            "301": {
+              "id": 301,
+              "showId": 3,
+              "season": 1,
+              "number": 1,
+              "title": "Kassa",
+              "watched": false
+            },
+            "302": {
+              "id": 302,
+              "showId": 3,
+              "season": 1,
+              "number": 2,
+              "title": "That Would Be Me",
+              "watched": false
+            }
+          }
+        ],
+        "episodesIds": [
+          0,
+          7
+        ]
+      }
+    },
+    {
+      "id": "n5",
+      "type": "http-request",
+      "t": 12083,
+      "method": "POST",
+      "url": "/api/shows"
+    },
+    {
+      "id": "n14",
+      "type": "click",
+      "t": 12083,
+      "label": "Add"
+    },
+    {
+      "id": "n21",
+      "type": "state-snapshot",
+      "t": 12089,
+      "store": "Watchlist Store",
+      "snapshotIndex": 3,
+      "delta": {
+        "showsEntityMap": [
+          {
+            "1": {
+              "id": 1,
+              "title": "Severance",
+              "year": 2022,
+              "creator": "Dan Erickson"
+            },
+            "2": {
+              "id": 2,
+              "title": "Better Call Saul",
+              "year": 2015,
+              "creator": "Vince Gilligan"
+            },
+            "3": {
+              "id": 3,
+              "title": "Andor",
+              "year": 2022,
+              "creator": "Tony Gilroy"
+            }
+          },
+          {
+            "1": {
+              "id": 1,
+              "title": "Severance",
+              "year": 2022,
+              "creator": "Dan Erickson"
+            },
+            "2": {
+              "id": 2,
+              "title": "Better Call Saul",
+              "year": 2015,
+              "creator": "Vince Gilligan"
+            },
+            "3": {
+              "id": 3,
+              "title": "Andor",
+              "year": 2022,
+              "creator": "Tony Gilroy"
+            },
+            "-1777214300649": {
+              "id": -1777214300649,
+              "title": "Shrinking",
+              "year": 2026,
+              "creator": "Apple"
+            }
+          }
+        ],
+        "showsIds": [
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "id": "n6",
+      "type": "http-response",
+      "t": 12095,
+      "status": 201,
+      "duration": 12
+    },
+    {
+      "id": "n22",
+      "type": "state-snapshot",
+      "t": 12096,
+      "store": "Watchlist Store",
+      "snapshotIndex": 4,
+      "delta": {
+        "showsEntityMap": [
+          {
+            "1": {
+              "id": 1,
+              "title": "Severance",
+              "year": 2022,
+              "creator": "Dan Erickson"
+            },
+            "2": {
+              "id": 2,
+              "title": "Better Call Saul",
+              "year": 2015,
+              "creator": "Vince Gilligan"
+            },
+            "3": {
+              "id": 3,
+              "title": "Andor",
+              "year": 2022,
+              "creator": "Tony Gilroy"
+            },
+            "-1777214300649": {
+              "id": -1777214300649,
+              "title": "Shrinking",
+              "year": 2026,
+              "creator": "Apple"
+            }
+          },
+          {
+            "1": {
+              "id": 1,
+              "title": "Severance",
+              "year": 2022,
+              "creator": "Dan Erickson"
+            },
+            "2": {
+              "id": 2,
+              "title": "Better Call Saul",
+              "year": 2015,
+              "creator": "Vince Gilligan"
+            },
+            "3": {
+              "id": 3,
+              "title": "Andor",
+              "year": 2022,
+              "creator": "Tony Gilroy"
+            },
+            "1001": {
+              "id": 1001,
+              "title": "Shrinking",
+              "year": 2026,
+              "creator": "Apple"
+            }
+          }
+        ],
+        "showsIds": [
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "id": "n7",
+      "type": "http-request",
+      "t": 16116,
+      "method": "PATCH",
+      "url": "/api/episodes/202"
+    },
+    {
+      "id": "n15",
+      "type": "click",
+      "t": 16116,
+      "label": "input"
+    },
+    {
+      "id": "n23",
+      "type": "state-snapshot",
+      "t": 16117,
+      "store": "Watchlist Store",
+      "snapshotIndex": 5,
+      "delta": {
+        "episodesEntityMap": [
+          {
+            "101": {
+              "id": 101,
+              "showId": 1,
+              "season": 1,
+              "number": 1,
+              "title": "Good News, Bad News",
+              "watched": true
+            },
+            "102": {
+              "id": 102,
+              "showId": 1,
+              "season": 1,
+              "number": 2,
+              "title": "Half Loop",
+              "watched": true
+            },
+            "103": {
+              "id": 103,
+              "showId": 1,
+              "season": 1,
+              "number": 3,
+              "title": "In Perpetuity",
+              "watched": false
+            },
+            "201": {
+              "id": 201,
+              "showId": 2,
+              "season": 1,
+              "number": 1,
+              "title": "Uno",
+              "watched": true
+            },
+            "202": {
+              "id": 202,
+              "showId": 2,
+              "season": 1,
+              "number": 2,
+              "title": "Mijo",
+              "watched": false
+            },
+            "301": {
+              "id": 301,
+              "showId": 3,
+              "season": 1,
+              "number": 1,
+              "title": "Kassa",
+              "watched": false
+            },
+            "302": {
+              "id": 302,
+              "showId": 3,
+              "season": 1,
+              "number": 2,
+              "title": "That Would Be Me",
+              "watched": false
+            }
+          },
+          {
+            "101": {
+              "id": 101,
+              "showId": 1,
+              "season": 1,
+              "number": 1,
+              "title": "Good News, Bad News",
+              "watched": true
+            },
+            "102": {
+              "id": 102,
+              "showId": 1,
+              "season": 1,
+              "number": 2,
+              "title": "Half Loop",
+              "watched": true
+            },
+            "103": {
+              "id": 103,
+              "showId": 1,
+              "season": 1,
+              "number": 3,
+              "title": "In Perpetuity",
+              "watched": false
+            },
+            "201": {
+              "id": 201,
+              "showId": 2,
+              "season": 1,
+              "number": 1,
+              "title": "Uno",
+              "watched": true
+            },
+            "202": {
+              "id": 202,
+              "showId": 2,
+              "season": 1,
+              "number": 2,
+              "title": "Mijo",
+              "watched": true
+            },
+            "301": {
+              "id": 301,
+              "showId": 3,
+              "season": 1,
+              "number": 1,
+              "title": "Kassa",
+              "watched": false
+            },
+            "302": {
+              "id": 302,
+              "showId": 3,
+              "season": 1,
+              "number": 2,
+              "title": "That Would Be Me",
+              "watched": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "n8",
+      "type": "http-response",
+      "t": 16119,
+      "status": 204,
+      "duration": 3
+    },
+    {
+      "id": "n9",
+      "type": "http-request",
+      "t": 18901,
+      "method": "PATCH",
+      "url": "/api/episodes/301"
+    },
+    {
+      "id": "n16",
+      "type": "click",
+      "t": 18901,
+      "label": "input"
+    },
+    {
+      "id": "n24",
+      "type": "state-snapshot",
+      "t": 18904,
+      "store": "Watchlist Store",
+      "snapshotIndex": 6,
+      "delta": {
+        "episodesEntityMap": [
+          {
+            "101": {
+              "id": 101,
+              "showId": 1,
+              "season": 1,
+              "number": 1,
+              "title": "Good News, Bad News",
+              "watched": true
+            },
+            "102": {
+              "id": 102,
+              "showId": 1,
+              "season": 1,
+              "number": 2,
+              "title": "Half Loop",
+              "watched": true
+            },
+            "103": {
+              "id": 103,
+              "showId": 1,
+              "season": 1,
+              "number": 3,
+              "title": "In Perpetuity",
+              "watched": false
+            },
+            "201": {
+              "id": 201,
+              "showId": 2,
+              "season": 1,
+              "number": 1,
+              "title": "Uno",
+              "watched": true
+            },
+            "202": {
+              "id": 202,
+              "showId": 2,
+              "season": 1,
+              "number": 2,
+              "title": "Mijo",
+              "watched": true
+            },
+            "301": {
+              "id": 301,
+              "showId": 3,
+              "season": 1,
+              "number": 1,
+              "title": "Kassa",
+              "watched": false
+            },
+            "302": {
+              "id": 302,
+              "showId": 3,
+              "season": 1,
+              "number": 2,
+              "title": "That Would Be Me",
+              "watched": false
+            }
+          },
+          {
+            "101": {
+              "id": 101,
+              "showId": 1,
+              "season": 1,
+              "number": 1,
+              "title": "Good News, Bad News",
+              "watched": true
+            },
+            "102": {
+              "id": 102,
+              "showId": 1,
+              "season": 1,
+              "number": 2,
+              "title": "Half Loop",
+              "watched": true
+            },
+            "103": {
+              "id": 103,
+              "showId": 1,
+              "season": 1,
+              "number": 3,
+              "title": "In Perpetuity",
+              "watched": false
+            },
+            "201": {
+              "id": 201,
+              "showId": 2,
+              "season": 1,
+              "number": 1,
+              "title": "Uno",
+              "watched": true
+            },
+            "202": {
+              "id": 202,
+              "showId": 2,
+              "season": 1,
+              "number": 2,
+              "title": "Mijo",
+              "watched": true
+            },
+            "301": {
+              "id": 301,
+              "showId": 3,
+              "season": 1,
+              "number": 1,
+              "title": "Kassa",
+              "watched": true
+            },
+            "302": {
+              "id": 302,
+              "showId": 3,
+              "season": 1,
+              "number": 2,
+              "title": "That Would Be Me",
+              "watched": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "n10",
+      "type": "http-response",
+      "t": 18906,
+      "status": 204,
+      "duration": 5
+    },
+    {
+      "id": "n11",
+      "type": "http-request",
+      "t": 19406,
+      "method": "PATCH",
+      "url": "/api/episodes/302"
+    },
+    {
+      "id": "n17",
+      "type": "click",
+      "t": 19406,
+      "label": "input"
+    },
+    {
+      "id": "n25",
+      "type": "state-snapshot",
+      "t": 19411,
+      "store": "Watchlist Store",
+      "snapshotIndex": 7,
+      "delta": {
+        "episodesEntityMap": [
+          {
+            "101": {
+              "id": 101,
+              "showId": 1,
+              "season": 1,
+              "number": 1,
+              "title": "Good News, Bad News",
+              "watched": true
+            },
+            "102": {
+              "id": 102,
+              "showId": 1,
+              "season": 1,
+              "number": 2,
+              "title": "Half Loop",
+              "watched": true
+            },
+            "103": {
+              "id": 103,
+              "showId": 1,
+              "season": 1,
+              "number": 3,
+              "title": "In Perpetuity",
+              "watched": false
+            },
+            "201": {
+              "id": 201,
+              "showId": 2,
+              "season": 1,
+              "number": 1,
+              "title": "Uno",
+              "watched": true
+            },
+            "202": {
+              "id": 202,
+              "showId": 2,
+              "season": 1,
+              "number": 2,
+              "title": "Mijo",
+              "watched": true
+            },
+            "301": {
+              "id": 301,
+              "showId": 3,
+              "season": 1,
+              "number": 1,
+              "title": "Kassa",
+              "watched": true
+            },
+            "302": {
+              "id": 302,
+              "showId": 3,
+              "season": 1,
+              "number": 2,
+              "title": "That Would Be Me",
+              "watched": false
+            }
+          },
+          {
+            "101": {
+              "id": 101,
+              "showId": 1,
+              "season": 1,
+              "number": 1,
+              "title": "Good News, Bad News",
+              "watched": true
+            },
+            "102": {
+              "id": 102,
+              "showId": 1,
+              "season": 1,
+              "number": 2,
+              "title": "Half Loop",
+              "watched": true
+            },
+            "103": {
+              "id": 103,
+              "showId": 1,
+              "season": 1,
+              "number": 3,
+              "title": "In Perpetuity",
+              "watched": false
+            },
+            "201": {
+              "id": 201,
+              "showId": 2,
+              "season": 1,
+              "number": 1,
+              "title": "Uno",
+              "watched": true
+            },
+            "202": {
+              "id": 202,
+              "showId": 2,
+              "season": 1,
+              "number": 2,
+              "title": "Mijo",
+              "watched": true
+            },
+            "301": {
+              "id": 301,
+              "showId": 3,
+              "season": 1,
+              "number": 1,
+              "title": "Kassa",
+              "watched": true
+            },
+            "302": {
+              "id": 302,
+              "showId": 3,
+              "season": 1,
+              "number": 2,
+              "title": "That Would Be Me",
+              "watched": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "n12",
+      "type": "http-response",
+      "t": 19416,
+      "status": 204,
+      "duration": 10
+    }
+  ],
+  "edges": [
+    {
+      "from": "n1",
+      "to": "n2",
+      "label": "resolved"
+    },
+    {
+      "from": "n3",
+      "to": "n4",
+      "label": "resolved"
+    },
+    {
+      "from": "n5",
+      "to": "n6",
+      "label": "resolved"
+    },
+    {
+      "from": "n7",
+      "to": "n8",
+      "label": "resolved"
+    },
+    {
+      "from": "n9",
+      "to": "n10",
+      "label": "resolved"
+    },
+    {
+      "from": "n11",
+      "to": "n12",
+      "label": "resolved"
+    },
+    {
+      "from": "n13",
+      "to": "n1",
+      "label": "initiated"
+    },
+    {
+      "from": "n13",
+      "to": "n3",
+      "label": "initiated"
+    },
+    {
+      "from": "n14",
+      "to": "n5",
+      "label": "initiated"
+    },
+    {
+      "from": "n15",
+      "to": "n7",
+      "label": "initiated"
+    },
+    {
+      "from": "n16",
+      "to": "n9",
+      "label": "initiated"
+    },
+    {
+      "from": "n17",
+      "to": "n11",
+      "label": "initiated"
+    },
+    {
+      "from": "n13",
+      "to": "n18",
+      "label": "caused"
+    },
+    {
+      "from": "n4",
+      "to": "n19",
+      "label": "produced"
+    },
+    {
+      "from": "n4",
+      "to": "n20",
+      "label": "produced"
+    },
+    {
+      "from": "n14",
+      "to": "n21",
+      "label": "caused"
+    },
+    {
+      "from": "n6",
+      "to": "n22",
+      "label": "produced"
+    },
+    {
+      "from": "n15",
+      "to": "n23",
+      "label": "caused"
+    },
+    {
+      "from": "n16",
+      "to": "n24",
+      "label": "caused"
+    },
+    {
+      "from": "n17",
+      "to": "n25",
+      "label": "caused"
+    }
+  ]
+}
+```

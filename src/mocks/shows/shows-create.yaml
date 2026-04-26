@@ -1,0 +1,40 @@
+endpoint: /api/shows
+method: POST
+description: Creates a new show. The store does an optimistic add with a temporary negative id and a "pending" badge, then swaps the temp entity for the server response.
+
+responseType:
+  name: Show
+  path: src/app/watchlist/watchlist-store.ts
+
+context:
+  sourceHints:
+    - src/app/watchlist/watchlist-store.ts
+    - src/app/watchlist/watchlist.ts
+  hints:
+    - "Temp id is `-Date.now()` — negative ids drive the `[class.opacity-60]` and 'pending' badge in the template."
+    - "On any failure the store removes the temp entity silently — the form fields are already cleared, so the user has no obvious retry path. UX gap."
+    - "The submit button isn't disabled while in-flight; slow scenarios let the user spam-add."
+
+scenarios:
+  success:
+    description: Tests the optimistic flow end-to-end — pending badge appears, then the temp entity is swapped for the real one with a real id.
+    active: true
+    httpStatus: 201
+  slow:
+    description: Tests how long the "pending" badge sticks around while the request is in flight. Also exposes that the form re-enables immediately, so multiple optimistic shows can pile up.
+    delay: real
+  never-resolves:
+    description: Tests the failure mode where the optimistic show stays "pending" forever — the temp entity never gets swapped or removed.
+    delay: infinite
+  validation-error:
+    description: Tests rollback when the server rejects the input. Currently the store just removes the temp entity with no error surfaced — the user sees their show vanish with no explanation.
+    httpStatus: 422
+  conflict:
+    description: Tests duplicate-title handling. Same silent-rollback gap as validation-error — useful for arguing the store should expose an error signal.
+    httpStatus: 409
+  server-error:
+    description: Tests optimistic rollback on a generic 500 — the show appears, then disappears, with no toast.
+    httpStatus: 500
+  unauthorized:
+    description: Tests behavior when the session expires mid-form. No auth handling is in scope, so it currently looks identical to server-error.
+    httpStatus: 401
